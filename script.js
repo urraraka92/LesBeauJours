@@ -1,336 +1,904 @@
 
-/* ==========================
-   CITATIONS DU JOUR
-========================== */
-
-const quotes = [
-    "Le bonheur n'est pas une destination, c'est une façon de voyager.",
-    "Il n'y a pas d'âge pour apprendre et découvrir.",
-    "Chaque jour est une nouvelle page de notre histoire.",
-    "Les petits plaisirs font les grandes journées.",
-    "La vie est faite de beaux moments qu'il faut savoir apprécier.",
-    "Le sourire est un rayon de soleil qui ne coûte rien.",
-    "Il n'est jamais trop tard pour réaliser un rêve.",
-    "Le plus beau voyage est celui que l'on fait avec curiosité."
-];
-
-const dailyQuote = document.getElementById("dailyQuote");
-
-document.getElementById("newQuote").addEventListener("click", () => {
-    const random = Math.floor(Math.random() * quotes.length);
-    dailyQuote.textContent = quotes[random];
-});
+/* =========================================
+   LES BEAUX JOURS - JAVASCRIPT 3.0
+========================================= */
 
 
-/* ==========================
-   AGRANDIR LE TEXTE
-========================== */
+/* =========================================
+   1. SAUVEGARDE ET STATISTIQUES
+========================================= */
 
-document.getElementById("fontButton").addEventListener("click", function () {
+const STORAGE_KEY = "lesBeauxJours_v3";
 
-    document.body.classList.toggle("large-text");
+const defaultData = {
+    games: 0,
+    points: 0,
+    bestQuiz: 0,
+    favorites: [],
+    completedChallenges: []
+};
 
-    this.textContent = document.body.classList.contains("large-text")
-        ? "A- Texte normal"
-        : "A+ Agrandir le texte";
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
-});
+        if (!saved || typeof saved !== "object") {
+            return { ...defaultData };
+        }
 
+        return {
+            ...defaultData,
+            ...saved,
+            favorites: Array.isArray(saved.favorites)
+                ? saved.favorites
+                : [],
+            completedChallenges: Array.isArray(saved.completedChallenges)
+                ? saved.completedChallenges
+                : []
+        };
 
-/* ==========================
-   QUIZ CULTURE GÉNÉRALE
-========================== */
-
-const questions = [
-    {
-        question: "Quelle est la capitale de l'Italie ?",
-        answers: ["Madrid", "Rome", "Lisbonne"],
-        correct: 1
-    },
-    {
-        question: "Combien de jours compte une année normale ?",
-        answers: ["365", "300", "400"],
-        correct: 0
-    },
-    {
-        question: "Quel animal est connu pour sa lenteur ?",
-        answers: ["Le guépard", "Le lièvre", "La tortue"],
-        correct: 2
-    },
-    {
-        question: "Quelle est la couleur obtenue avec du bleu et du jaune ?",
-        answers: ["Vert", "Rouge", "Orange"],
-        correct: 0
-    },
-    {
-        question: "Dans quel pays se trouve la ville de Tokyo ?",
-        answers: ["Chine", "Japon", "Inde"],
-        correct: 1
-    },
-    {
-        question: "Combien de côtés possède un hexagone ?",
-        answers: ["Six", "Huit", "Quatre"],
-        correct: 0
-    },
-    {
-        question: "Quel est le plus grand océan du monde ?",
-        answers: ["Atlantique", "Indien", "Pacifique"],
-        correct: 2
-    },
-    {
-        question: "Quel instrument possède des touches noires et blanches ?",
-        answers: ["Piano", "Guitare", "Violon"],
-        correct: 0
+    } catch (error) {
+        return { ...defaultData };
     }
-];
+}
 
-let currentQuestion = 0;
-let quizScore = 0;
+let userData = loadData();
 
-function showQuestion() {
+function saveData() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(userData)
+        );
+    } catch (error) {
+        console.warn("La sauvegarde locale est indisponible.");
+    }
+}
 
-    const q = questions[currentQuestion];
+function updateDashboard() {
 
-    document.getElementById("quizQuestion").textContent = q.question;
+    document.getElementById("gamesPlayed").textContent =
+        userData.games;
 
-    const container = document.getElementById("quizAnswers");
+    document.getElementById("totalPoints").textContent =
+        userData.points;
 
-    container.innerHTML = "";
+    document.getElementById("bestScore").textContent =
+        userData.bestQuiz;
 
-    q.answers.forEach((answer, index) => {
+    document.getElementById("favoritesCount").textContent =
+        userData.favorites.length;
 
-        const button = document.createElement("button");
+    document.querySelectorAll("[data-favorite]").forEach(button => {
 
-        button.className = "answer";
-        button.textContent = answer;
+        const id = button.dataset.favorite;
 
-        button.addEventListener("click", () => checkAnswer(index));
+        const active = userData.favorites.includes(id);
 
-        container.appendChild(button);
+        button.classList.toggle("active", active);
+        button.textContent = active ? "♥" : "♡";
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
 
     });
 
-    document.getElementById("quizResult").textContent = "";
+}
+
+function rewardGame(points) {
+
+    userData.games++;
+    userData.points += points;
+
+    saveData();
+    updateDashboard();
 
 }
 
-function checkAnswer(index) {
+function recordQuizScore(score) {
 
-    const q = questions[currentQuestion];
-
-    const buttons = document.querySelectorAll(".answer");
-
-    buttons.forEach(button => button.disabled = true);
-
-    if (index === q.correct) {
-
-        quizScore++;
-
-        buttons[index].classList.add("correct");
-
-        document.getElementById("quizResult").textContent =
-            "Bravo ! Excellente réponse ! 🌟";
-
-    } else {
-
-        buttons[index].classList.add("wrong");
-        buttons[q.correct].classList.add("correct");
-
-        document.getElementById("quizResult").textContent =
-            "Ce n'est pas grave ! La bonne réponse était : " +
-            q.answers[q.correct];
-
+    if (score > userData.bestQuiz) {
+        userData.bestQuiz = score;
     }
+
+    saveData();
+    updateDashboard();
 
 }
 
-document.getElementById("nextQuiz").addEventListener("click", () => {
 
-    currentQuestion++;
+/* =========================================
+   2. ACCESSIBILITÉ
+========================================= */
 
-    if (currentQuestion >= questions.length) {
+document.getElementById("fontButton")
+    .addEventListener("click", function() {
 
-        document.getElementById("quizQuestion").textContent =
-            "Quiz terminé ! Votre score : " +
-            quizScore + " / " + questions.length;
+        document.body.classList.toggle("large-text");
 
-        document.getElementById("quizAnswers").innerHTML = "";
+        this.textContent =
+            document.body.classList.contains("large-text")
+                ? "A- Texte normal"
+                : "A+ Texte";
 
-        document.getElementById("quizResult").textContent =
-            "Félicitations pour votre participation ! 🎉";
+    });
 
-        document.getElementById("nextQuiz").textContent =
-            "Recommencer le quiz";
 
-        currentQuestion = -1;
+/* =========================================
+   3. FAVORIS
+========================================= */
 
-        return;
+document.querySelectorAll("[data-favorite]").forEach(button => {
 
-    }
+    button.addEventListener("click", () => {
 
-    if (currentQuestion === -1) {
-        quizScore = 0;
-        currentQuestion = 0;
-        document.getElementById("nextQuiz").textContent =
-            "Question suivante →";
-    }
+        const id = button.dataset.favorite;
 
-    showQuestion();
+        if (userData.favorites.includes(id)) {
+
+            userData.favorites =
+                userData.favorites.filter(item => item !== id);
+
+        } else {
+
+            userData.favorites.push(id);
+
+        }
+
+        saveData();
+        updateDashboard();
+
+    });
 
 });
 
 
-/* ==========================
-   JEU DE MÉMOIRE
-========================== */
+/* =========================================
+   4. FILTRES DES JEUX
+========================================= */
 
-const memorySymbols = [
-    "🌸", "🌸",
-    "🍎", "🍎",
-    "🌞", "🌞",
-    "🎵", "🎵"
+document.querySelectorAll(".filter-button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".filter-button")
+            .forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+
+        const filter = button.dataset.filter;
+
+        document.querySelectorAll(".catalog-card")
+            .forEach(card => {
+
+                const matches =
+                    filter === "all" ||
+                    card.dataset.category === filter;
+
+                card.classList.toggle(
+                    "filtered-out",
+                    !matches
+                );
+
+            });
+
+    });
+
+});
+
+
+/* =========================================
+   5. CITATIONS
+========================================= */
+
+const quotes = [
+    "Le bonheur se trouve souvent dans les petites choses.",
+    "Chaque jour apporte une nouvelle occasion de sourire.",
+    "Il n'y a pas d'âge pour découvrir de nouvelles passions.",
+    "La vie est une collection de beaux souvenirs.",
+    "Le plaisir d'apprendre ne connaît aucune limite.",
+    "Un petit bonheur partagé devient un grand bonheur.",
+    "La curiosité est une merveilleuse compagne.",
+    "Le soleil brille aussi dans les petits moments.",
+    "Chaque saison possède sa propre beauté.",
+    "Il est toujours temps de commencer quelque chose de nouveau."
 ];
 
-let firstCard = null;
-let secondCard = null;
-let locked = false;
-let matchedPairs = 0;
-let memoryMoves = 0;
+document.getElementById("newQuote").addEventListener("click", () => {
+
+    const quote = quotes[
+        Math.floor(Math.random() * quotes.length)
+    ];
+
+    document.getElementById("dailyQuote").textContent = quote;
+
+});
+
+
+/* =========================================
+   6. GESTION DES JEUX
+========================================= */
+
+const playArea = document.getElementById("playArea");
+const gameContent = document.getElementById("gameContent");
+const playTitle = document.getElementById("playTitle");
+
+let activeGame = null;
+
+function openGame(name) {
+
+    activeGame = name;
+
+    playArea.hidden = false;
+
+    const games = {
+        memory: ["Le jeu des paires", startMemory],
+        quiz: ["Le grand quiz", startQuiz],
+        sudoku: ["Le Sudoku", startSudoku],
+        words: ["Les mots mélangés", startWords],
+        number: ["Le nombre mystère", startNumber],
+        riddle: ["Les énigmes", startRiddle]
+    };
+
+    const game = games[name];
+
+    if (!game) return;
+
+    playTitle.textContent = game[0];
+
+    gameContent.innerHTML = "";
+
+    game[1]();
+
+    playArea.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+document.querySelectorAll("[data-open]").forEach(button => {
+
+    button.addEventListener("click", () => {
+        openGame(button.dataset.open);
+    });
+
+});
+
+document.getElementById("closeGame").addEventListener("click", () => {
+
+    activeGame = null;
+    playArea.hidden = true;
+
+    document.getElementById("jeux").scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+
+
+function createPanel(title, description) {
+
+    gameContent.innerHTML = `
+        <div class="game-panel">
+            <h3>${title}</h3>
+            <p>${description}</p>
+            <div id="gameBody"></div>
+            <p id="gameMessage" class="game-message"
+               aria-live="polite"></p>
+        </div>
+    `;
+
+}
+
+function message(text) {
+
+    const element = document.getElementById("gameMessage");
+
+    if (element) {
+        element.textContent = text;
+    }
+
+}
+
+function createButton(text, callback, className = "primary-button") {
+
+    const button = document.createElement("button");
+
+    button.textContent = text;
+    button.className = className;
+
+    button.addEventListener("click", callback);
+
+    return button;
+
+}
+
+
+/* =========================================
+   7. JEU DE MÉMOIRE
+========================================= */
+
+const memorySymbols = [
+    "🌷", "🌷",
+    "🍎", "🍎",
+    "🌞", "🌞",
+    "🎵", "🎵",
+    "🐦", "🐦",
+    "🍀", "🍀"
+];
+
+let memoryFirst = null;
+let memorySecond = null;
+let memoryLocked = false;
+let memoryPairs = 0;
+let memoryAttempts = 0;
+let memoryFinished = false;
+let memoryTimeout = null;
 
 function startMemory() {
 
-    const board = document.getElementById("memoryBoard");
+    if (memoryTimeout) {
+        clearTimeout(memoryTimeout);
+        memoryTimeout = null;
+    }
 
-    board.innerHTML = "";
+    memoryFirst = null;
+    memorySecond = null;
+    memoryLocked = false;
+    memoryPairs = 0;
+    memoryAttempts = 0;
+    memoryFinished = false;
 
-    firstCard = null;
-    secondCard = null;
-    locked = false;
-    matchedPairs = 0;
-    memoryMoves = 0;
-
-    const shuffled = [...memorySymbols].sort(
-        () => Math.random() - 0.5
+    createPanel(
+        "Retrouvez les paires !",
+        "Retournez les cartes deux par deux pour découvrir les images identiques."
     );
 
-    shuffled.forEach(symbol => {
+    const body = document.getElementById("gameBody");
 
-        const card = document.createElement("button");
+    const stats = document.createElement("p");
 
-        card.className = "memory-card";
-        card.textContent = "?";
-        card.dataset.symbol = symbol;
-        card.setAttribute("aria-label", "Carte cachée");
+    stats.id = "memoryStats";
+    stats.textContent = "Paires trouvées : 0 / 6";
 
-        card.addEventListener("click", () => flipCard(card));
+    const grid = document.createElement("div");
 
-        board.appendChild(card);
+    grid.className = "memory-grid";
+    grid.id = "memoryGrid";
+
+    const symbols = [...memorySymbols];
+
+    for (let i = symbols.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [symbols[i], symbols[j]] =
+            [symbols[j], symbols[i]];
+
+    }
+
+    symbols.forEach(symbol => {
+
+        const tile = document.createElement("button");
+
+        tile.className = "memory-tile";
+        tile.textContent = "?";
+        tile.dataset.symbol = symbol;
+        tile.setAttribute("aria-label", "Carte cachée");
+
+        tile.addEventListener("click", () => flipMemory(tile));
+
+        grid.appendChild(tile);
 
     });
 
-    updateMemoryResult();
+    body.append(stats, grid);
+
+    const actions = document.createElement("div");
+
+    actions.className = "game-actions";
+
+    actions.appendChild(
+        createButton("Recommencer", startMemory, "outline-button")
+    );
+
+    body.appendChild(actions);
 
 }
 
-function flipCard(card) {
+function flipMemory(tile) {
 
     if (
-        locked ||
-        card.classList.contains("revealed") ||
-        card.classList.contains("matched")
+        memoryLocked ||
+        tile.classList.contains("revealed") ||
+        tile.classList.contains("matched") ||
+        memoryFinished
     ) {
         return;
     }
 
-    card.textContent = card.dataset.symbol;
-    card.classList.add("revealed");
-    card.setAttribute("aria-label", card.dataset.symbol);
+    tile.textContent = tile.dataset.symbol;
+    tile.classList.add("revealed");
+    tile.setAttribute("aria-label", tile.dataset.symbol);
 
-    if (!firstCard) {
+    if (!memoryFirst) {
 
-        firstCard = card;
+        memoryFirst = tile;
         return;
 
     }
 
-    secondCard = card;
-    locked = true;
-    memoryMoves++;
+    memorySecond = tile;
+    memoryLocked = true;
+    memoryAttempts++;
 
-    if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+    if (
+        memoryFirst.dataset.symbol ===
+        memorySecond.dataset.symbol
+    ) {
 
-        firstCard.classList.add("matched");
-        secondCard.classList.add("matched");
+        memoryFirst.classList.add("matched");
+        memorySecond.classList.add("matched");
 
-        firstCard.classList.remove("revealed");
-        secondCard.classList.remove("revealed");
+        memoryFirst.classList.remove("revealed");
+        memorySecond.classList.remove("revealed");
 
-        firstCard = null;
-        secondCard = null;
-        locked = false;
+        memoryPairs++;
 
-        matchedPairs++;
+        memoryFirst = null;
+        memorySecond = null;
+        memoryLocked = false;
 
-        updateMemoryResult();
+        updateMemory();
 
-        if (matchedPairs === 4) {
+        if (memoryPairs === 6) {
 
-            document.getElementById("memoryResult").textContent =
-                "Bravo ! Toutes les paires sont retrouvées en " +
-                memoryMoves + " essais ! 🎉";
+            memoryFinished = true;
+
+            rewardGame(15);
+
+            message(
+                "Magnifique ! Toutes les paires sont retrouvées en " +
+                memoryAttempts + " essais. Vous gagnez 15 étoiles ! ⭐"
+            );
 
         }
 
     } else {
 
-        setTimeout(() => {
+        memoryTimeout = setTimeout(() => {
 
-            firstCard.textContent = "?";
-            secondCard.textContent = "?";
+            if (activeGame !== "memory") return;
 
-            firstCard.classList.remove("revealed");
-            secondCard.classList.remove("revealed");
+            memoryFirst.textContent = "?";
+            memorySecond.textContent = "?";
 
-            firstCard = null;
-            secondCard = null;
+            memoryFirst.classList.remove("revealed");
+            memorySecond.classList.remove("revealed");
 
-            locked = false;
+            memoryFirst.setAttribute("aria-label", "Carte cachée");
+            memorySecond.setAttribute("aria-label", "Carte cachée");
 
-        }, 900);
+            memoryFirst = null;
+            memorySecond = null;
+
+            memoryLocked = false;
+            memoryTimeout = null;
+
+        }, 1000);
 
     }
 
-    updateMemoryResult();
+    updateMemory();
 
 }
 
-function updateMemoryResult() {
+function updateMemory() {
 
-    document.getElementById("memoryResult").textContent =
-        "Paires trouvées : " + matchedPairs + " / 4";
+    const stats = document.getElementById("memoryStats");
+
+    if (stats) {
+        stats.textContent =
+            "Paires trouvées : " + memoryPairs +
+            " / 6 — Essais : " + memoryAttempts;
+    }
 
 }
 
-document.getElementById("resetMemory").addEventListener("click", startMemory);
+
+/* =========================================
+   8. GRAND QUIZ
+========================================= */
+
+const quizQuestions = [
+
+    {
+        question: "Quelle est la capitale de l'Italie ?",
+        answers: ["Madrid", "Rome", "Lisbonne", "Athènes"],
+        correct: 1
+    },
+
+    {
+        question: "Combien de jours compte une année normale ?",
+        answers: ["300", "360", "365", "366"],
+        correct: 2
+    },
+
+    {
+        question: "Quel peintre a réalisé La Joconde ?",
+        answers: ["Monet", "Van Gogh", "Picasso", "Léonard de Vinci"],
+        correct: 3
+    },
+
+    {
+        question: "Quelle planète est surnommée la planète rouge ?",
+        answers: ["Mars", "Vénus", "Jupiter", "Saturne"],
+        correct: 0
+    },
+
+    {
+        question: "Quelle est la capitale du Japon ?",
+        answers: ["Pékin", "Tokyo", "Séoul", "Bangkok"],
+        correct: 1
+    },
+
+    {
+        question: "Combien de côtés possède un hexagone ?",
+        answers: ["Quatre", "Cinq", "Six", "Huit"],
+        correct: 2
+    },
+
+    {
+        question: "Quel océan est le plus vaste ?",
+        answers: ["Atlantique", "Indien", "Arctique", "Pacifique"],
+        correct: 3
+    },
+
+    {
+        question: "Quel instrument possède des touches noires et blanches ?",
+        answers: ["Piano", "Violon", "Flûte", "Guitare"],
+        correct: 0
+    },
+
+    {
+        question: "Dans quel pays se trouve la ville de Florence ?",
+        answers: ["Espagne", "Italie", "France", "Portugal"],
+        correct: 1
+    },
+
+    {
+        question: "Quel est le symbole chimique de l'eau ?",
+        answers: ["CO2", "O2", "H2O", "NaCl"],
+        correct: 2
+    },
+
+    {
+        question: "Combien de minutes compte une heure ?",
+        answers: ["30", "45", "50", "60"],
+        correct: 3
+    },
+
+    {
+        question: "Quel animal est le plus grand mammifère marin ?",
+        answers: ["La baleine bleue", "Le dauphin", "L'orque", "Le phoque"],
+        correct: 0
+    }
+
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+let quizQuestionsRound = [];
+
+function startQuiz() {
+
+    quizIndex = 0;
+    quizScore = 0;
+
+    quizQuestionsRound = [...quizQuestions]
+        .sort(() => Math.random() - .5)
+        .slice(0, 8);
+
+    showQuizQuestion();
+
+}
+
+function showQuizQuestion() {
+
+    const q = quizQuestionsRound[quizIndex];
+
+    if (!q) return;
+
+    createPanel(
+        "Question " + (quizIndex + 1) + " sur " +
+        quizQuestionsRound.length,
+        "Prenez votre temps. Il n'y a pas de chronomètre !"
+    );
+
+    const body = document.getElementById("gameBody");
+
+    const question = document.createElement("h3");
+    question.textContent = q.question;
+
+    const options = document.createElement("div");
+    options.className = "quiz-options";
+
+    q.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "quiz-option";
+        button.textContent = answer;
+
+        button.addEventListener("click", () => {
+
+            const buttons = options.querySelectorAll("button");
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (index === q.correct) {
+
+                quizScore++;
+
+                button.classList.add("correct");
+
+                message("Bravo ! C'est la bonne réponse ! 🌟");
+
+            } else {
+
+                button.classList.add("wrong");
+
+                buttons[q.correct].classList.add("correct");
+
+                message(
+                    "La bonne réponse était : " +
+                    q.answers[q.correct]
+                );
+
+            }
+
+            const next = createButton(
+                quizIndex === quizQuestionsRound.length - 1
+                    ? "Voir mon résultat"
+                    : "Question suivante →",
+                nextQuizQuestion
+            );
+
+            body.appendChild(next);
+
+        });
+
+        options.appendChild(button);
+
+    });
+
+    body.append(question, options);
+
+}
+
+function nextQuizQuestion() {
+
+    quizIndex++;
+
+    if (quizIndex >= quizQuestionsRound.length) {
+
+        finishQuiz();
+        return;
+
+    }
+
+    showQuizQuestion();
+
+}
+
+function finishQuiz() {
+
+    const total = quizQuestionsRound.length;
+
+    recordQuizScore(quizScore);
+
+    const earned = quizScore * 2;
+
+    createPanel(
+        "Votre résultat !",
+        "Merci d'avoir participé à ce quiz."
+    );
+
+    const body = document.getElementById("gameBody");
+
+    const score = document.createElement("div");
+    score.className = "number-box";
+    score.textContent = quizScore + " / " + total;
+
+    const detail = document.createElement("p");
+    detail.textContent =
+        "Vous avez obtenu " + earned +
+        " étoiles. " +
+        (quizScore === total
+            ? "Un sans-faute, félicitations !"
+            : "Chaque question est une nouvelle occasion d'apprendre.");
+
+    body.append(score, detail);
+
+    body.appendChild(
+        createButton("Rejouer au quiz", startQuiz)
+    );
+
+    rewardGame(earned);
+
+}
 
 
-/* ==========================
-   MOT MYSTÈRE
-========================== */
+/* =========================================
+   9. SUDOKU
+========================================= */
 
-const words = [
+const sudokuPuzzle = [
+    [5,3,0,0,7,0,0,0,0],
+    [6,0,0,1,9,5,0,0,0],
+    [0,9,8,0,0,0,0,6,0],
+    [8,0,0,0,6,0,0,0,3],
+    [4,0,0,8,0,3,0,0,1],
+    [7,0,0,0,2,0,0,0,6],
+    [0,6,0,0,0,0,2,8,0],
+    [0,0,0,4,1,9,0,0,5],
+    [0,0,0,0,8,0,0,7,9]
+];
+
+const sudokuSolution = [
+    [5,3,4,6,7,8,9,1,2],
+    [6,7,2,1,9,5,3,4,8],
+    [1,9,8,3,4,2,5,6,7],
+    [8,5,9,7,6,1,4,2,3],
+    [4,2,6,8,5,3,7,9,1],
+    [7,1,3,9,2,4,8,5,6],
+    [9,6,1,5,3,7,2,8,4],
+    [2,8,7,4,1,9,6,3,5],
+    [3,4,5,2,8,6,1,7,9]
+];
+
+let sudokuFinished = false;
+
+function startSudoku() {
+
+    sudokuFinished = false;
+
+    createPanel(
+        "Votre grille de Sudoku",
+        "Complétez les cases vides. Chaque chiffre de 1 à 9 doit apparaître une seule fois par ligne, colonne et carré."
+    );
+
+    const body = document.getElementById("gameBody");
+
+    const board = document.createElement("div");
+    board.className = "sudoku-board";
+
+    for (let row = 0; row < 9; row++) {
+
+        for (let col = 0; col < 9; col++) {
+
+            const cell = document.createElement("input");
+
+            cell.className = "sudoku-cell";
+            cell.inputMode = "numeric";
+            cell.maxLength = 1;
+
+            const value = sudokuPuzzle[row][col];
+
+            cell.value = value || "";
+            cell.dataset.row = row;
+            cell.dataset.col = col;
+
+            if (value) {
+                cell.disabled = true;
+            }
+
+            cell.addEventListener("input", () => {
+
+                cell.value = cell.value.replace(/[^1-9]/g, "");
+
+                if (cell.value.length > 1) {
+                    cell.value = cell.value.slice(-1);
+                }
+
+            });
+
+            board.appendChild(cell);
+
+        }
+
+    }
+
+    body.appendChild(board);
+
+    const actions = document.createElement("div");
+    actions.className = "game-actions";
+
+    actions.appendChild(
+        createButton("Vérifier ma grille", checkSudoku)
+    );
+
+    actions.appendChild(
+        createButton(
+            "Nouvelle grille",
+            startSudoku,
+            "outline-button"
+        )
+    );
+
+    body.appendChild(actions);
+
+}
+
+function checkSudoku() {
+
+    if (sudokuFinished) return;
+
+    const cells = document.querySelectorAll(".sudoku-cell");
+
+    let empty = false;
+    let incorrect = false;
+
+    cells.forEach(cell => {
+
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+
+        if (!cell.value) {
+            empty = true;
+            return;
+        }
+
+        if (Number(cell.value) !== sudokuSolution[row][col]) {
+            incorrect = true;
+        }
+
+    });
+
+    if (empty) {
+        message("Il reste des cases à compléter. Prenez votre temps !");
+        return;
+    }
+
+    if (incorrect) {
+        message("Certaines cases sont incorrectes. Vous pouvez les corriger !");
+        return;
+    }
+
+    sudokuFinished = true;
+
+    rewardGame(20);
+
+    message("Magnifique ! Votre Sudoku est parfaitement terminé. +20 étoiles ! ⭐");
+
+}
+
+
+/* =========================================
+   10. MOTS MÉLANGÉS
+========================================= */
+
+const wordList = [
     { word: "JARDIN", hint: "Un endroit où poussent les fleurs." },
     { word: "SOLEIL", hint: "Il illumine nos journées." },
+    { word: "BONHEUR", hint: "Un sentiment agréable." },
     { word: "FAMILLE", hint: "Les personnes qui nous sont chères." },
-    { word: "MUSIQUE", hint: "On peut l'écouter ou la jouer." },
-    { word: "BONHEUR", hint: "Un sentiment très agréable." },
-    { word: "VOYAGE", hint: "Une belle occasion de découvrir le monde." },
-    { word: "CUISINE", hint: "Un endroit où l'on prépare de bons repas." }
+    { word: "VOYAGE", hint: "Une occasion de découvrir le monde." },
+    { word: "MUSIQUE", hint: "On peut l'écouter et la jouer." },
+    { word: "LECTURE", hint: "Une activité qui permet de découvrir des histoires." },
+    { word: "FLEUR", hint: "Elle pousse dans les jardins." },
+    { word: "OISEAU", hint: "Un animal qui possède des ailes." },
+    { word: "PRINTEMPS", hint: "Une saison qui suit l'hiver." },
+    { word: "SOURIRE", hint: "Une expression du visage." },
+    { word: "CUISINE", hint: "Un endroit où l'on prépare des repas." }
 ];
 
 let currentWord = null;
+let wordsFinished = false;
 
-function shuffleWord(word) {
+function shuffleLetters(word) {
 
     let letters = word.split("");
 
@@ -338,213 +906,394 @@ function shuffleWord(word) {
 
         const j = Math.floor(Math.random() * (i + 1));
 
-        [letters[i], letters[j]] = [letters[j], letters[i]];
+        [letters[i], letters[j]] =
+            [letters[j], letters[i]];
 
     }
 
-    if (letters.join("") === word && word.length > 1) {
-        [letters[0], letters[1]] = [letters[1], letters[0]];
+    if (letters.join("") === word) {
+        letters.reverse();
     }
 
     return letters.join(" ");
 
 }
 
-function newWord() {
+function startWords() {
 
-    const available = words.filter(w => w !== currentWord);
+    wordsFinished = false;
+
+    const available = wordList.filter(
+        item => item !== currentWord
+    );
 
     currentWord = available[
         Math.floor(Math.random() * available.length)
     ];
 
-    document.getElementById("scrambledWord").textContent =
-        shuffleWord(currentWord.word);
+    createPanel(
+        "Retrouvez le mot mystère",
+        "Remettez les lettres dans le bon ordre."
+    );
 
-    document.getElementById("wordInput").value = "";
+    const body = document.getElementById("gameBody");
 
-    document.getElementById("wordResult").textContent =
-        "Indice : " + currentWord.hint;
+    const display = document.createElement("div");
+    display.className = "word-display";
+    display.textContent = shuffleLetters(currentWord.word);
+
+    const hint = document.createElement("p");
+    hint.textContent = "Indice : " + currentWord.hint;
+
+    const input = document.createElement("input");
+    input.className = "game-input";
+    input.placeholder = "Écrivez votre réponse...";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Votre réponse");
+
+    const check = createButton("Vérifier ma réponse", checkWord);
+
+    input.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            check.click();
+        }
+
+    });
+
+    const next = createButton(
+        "Autre mot",
+        startWords,
+        "outline-button"
+    );
+
+    body.append(display, hint, input, check, next);
 
 }
 
-document.getElementById("checkWord").addEventListener("click", () => {
+function checkWord() {
 
-    const answer = document.getElementById("wordInput")
-        .value.trim().toUpperCase()
+    if (wordsFinished) return;
+
+    const input = document.querySelector(".game-input");
+
+    const answer = input.value
+        .trim()
+        .toUpperCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
 
     if (!answer) {
-
-        document.getElementById("wordResult").textContent =
-            "Écrivez votre réponse avant de vérifier.";
-
+        message("Écrivez un mot avant de vérifier.");
         return;
-
     }
 
     if (answer === currentWord.word) {
 
-        document.getElementById("wordResult").textContent =
-            "Bravo ! Vous avez trouvé le bon mot ! 🌟";
+        wordsFinished = true;
+
+        rewardGame(5);
+
+        message("Bravo ! Vous avez trouvé : " +
+            currentWord.word + ". +5 étoiles !");
 
     } else {
 
-        document.getElementById("wordResult").textContent =
-            "Essayez encore, vous allez y arriver !";
+        message("Ce n'est pas encore ça. Essayez encore !");
 
     }
 
-});
-
-document.getElementById("wordInput").addEventListener("keydown", event => {
-
-    if (event.key === "Enter") {
-        document.getElementById("checkWord").click();
-    }
-
-});
-
-document.getElementById("nextWord").addEventListener("click", newWord);
+}
 
 
-/* ==========================
-   DÉCOUVERTES
-========================== */
+/* =========================================
+   11. NOMBRE MYSTÈRE
+========================================= */
 
-const topics = {
+let secretNumber = 0;
+let numberAttempts = 0;
+let numberFinished = false;
 
-    jardin: {
-        title: "🌻 Le plaisir du jardinage",
-        text: "Le jardinage est une belle occasion de découvrir les saisons, de prendre soin des plantes et d'observer la nature. Vous pouvez commencer par cultiver quelques herbes aromatiques, planter des fleurs ou simplement observer les oiseaux de votre jardin."
-    },
+function startNumber() {
 
-    lecture: {
-        title: "📚 Le plaisir de lire",
-        text: "Un bon livre permet de voyager, de découvrir des personnages et de vivre de nouvelles aventures. Roman historique, policier, récit de voyage ou poésie : il existe une lecture pour chaque envie."
-    },
+    secretNumber = Math.floor(Math.random() * 50) + 1;
+    numberAttempts = 0;
+    numberFinished = false;
 
-    cuisine: {
-        title: "🍰 Les plaisirs gourmands",
-        text: "La cuisine est aussi un plaisir de partage. Pourquoi ne pas essayer une nouvelle recette, retrouver un plat de votre enfance ou transmettre une recette familiale ?"
-    }
+    createPanel(
+        "Devinez le nombre !",
+        "Un nombre entre 1 et 50 a été choisi. Je vous donnerai des indices pour vous aider."
+    );
 
-};
+    const body = document.getElementById("gameBody");
 
-const modal = document.getElementById("discoveryModal");
+    const display = document.createElement("div");
+    display.className = "number-box";
+    display.textContent = "?";
 
-document.querySelectorAll(".read-button").forEach(button => {
+    const input = document.createElement("input");
+    input.className = "game-input";
+    input.type = "number";
+    input.min = "1";
+    input.max = "50";
+    input.placeholder = "Votre nombre entre 1 et 50";
 
-    button.addEventListener("click", () => {
+    const button = createButton("Vérifier", checkNumber);
 
-        const topic = topics[button.dataset.topic];
+    input.addEventListener("keydown", event => {
 
-        document.getElementById("modalTitle").textContent = topic.title;
-
-        document.getElementById("modalText").textContent = topic.text;
-
-        modal.hidden = false;
+        if (event.key === "Enter") button.click();
 
     });
 
-});
+    body.append(display, input, button);
 
-document.getElementById("closeModal").addEventListener("click", () => {
+}
 
-    modal.hidden = true;
+function checkNumber() {
 
-});
+    if (numberFinished) return;
 
-modal.addEventListener("click", event => {
+    const input = document.querySelector(".game-input");
 
-    if (event.target === modal) {
-        modal.hidden = true;
+    const guess = Number(input.value);
+
+    if (!Number.isInteger(guess) || guess < 1 || guess > 50) {
+        message("Choisissez un nombre entier entre 1 et 50.");
+        return;
     }
 
-});
+    numberAttempts++;
 
-document.addEventListener("keydown", event => {
+    if (guess === secretNumber) {
 
-    if (event.key === "Escape") {
-        modal.hidden = true;
+        numberFinished = true;
+
+        rewardGame(10);
+
+        document.querySelector(".number-box").textContent =
+            secretNumber;
+
+        message(
+            "Bravo ! Vous avez trouvé en " +
+            numberAttempts + " essais ! +10 étoiles !"
+        );
+
+    } else if (guess < secretNumber) {
+
+        message("Le nombre mystère est plus grand. Essayez encore !");
+
+    } else {
+
+        message("Le nombre mystère est plus petit. Essayez encore !");
+
     }
 
-});
+}
 
 
-/* ==========================
-   BOÎTE À IDÉES
-========================== */
+/* =========================================
+   12. ÉNIGMES
+========================================= */
 
-const ideas = [
-
+const riddles = [
     {
-        title: "Un souvenir heureux",
-        text: "Écrivez trois souvenirs heureux de votre enfance."
+        question: "Je possède des aiguilles mais je ne pique pas. Qui suis-je ?",
+        answer: "horloge",
+        explanation: "Une horloge possède des aiguilles pour indiquer l'heure."
     },
-
     {
-        title: "Un peu de musique",
-        text: "Écoutez une chanson que vous aimez et racontez pourquoi elle vous plaît."
+        question: "Plus on m'enlève, plus je deviens grand. Qui suis-je ?",
+        answer: "trou",
+        explanation: "Un trou grandit quand on enlève de la matière."
     },
-
     {
-        title: "Une lettre personnelle",
-        text: "Écrivez quelques mots gentils à une personne qui compte pour vous."
+        question: "Je monte et je descends sans jamais bouger. Qui suis-je ?",
+        answer: "escalier",
+        explanation: "L'escalier reste à sa place, même quand on le monte ou le descend."
     },
-
     {
-        title: "Un voyage imaginaire",
-        text: "Choisissez un pays que vous aimeriez visiter et découvrez sa culture."
+        question: "J'ai des pages mais je ne suis pas un arbre. Qui suis-je ?",
+        answer: "livre",
+        explanation: "Un livre contient des pages."
     },
-
     {
-        title: "Un moment de créativité",
-        text: "Dessinez une fleur, un paysage ou un objet qui vous rappelle un beau souvenir."
+        question: "Je suis plein de trous mais je retiens l'eau. Qui suis-je ?",
+        answer: "éponge",
+        explanation: "L'éponge absorbe l'eau malgré ses petits trous."
     },
-
     {
-        title: "Une recette familiale",
-        text: "Notez une recette que vous aimez et qui vous rappelle de bons moments."
-    },
-
-    {
-        title: "Le plaisir de découvrir",
-        text: "Apprenez aujourd'hui trois mots dans une langue étrangère."
-    },
-
-    {
-        title: "Une petite promenade",
-        text: "Observez les détails autour de vous : les arbres, les oiseaux et les couleurs."
-    },
-
-    {
-        title: "Un défi culturel",
-        text: "Découvrez une œuvre d'art que vous ne connaissiez pas."
+        question: "Je peux être cassé sans être touché. Qui suis-je ?",
+        answer: "promesse",
+        explanation: "Une promesse peut être rompue."
     }
-
 ];
 
-document.getElementById("newIdea").addEventListener("click", () => {
+let currentRiddle = null;
+let riddleFinished = false;
 
-    const random = Math.floor(Math.random() * ideas.length);
+function startRiddle() {
 
-    document.getElementById("ideaTitle").textContent =
-        ideas[random].title;
+    riddleFinished = false;
 
-    document.getElementById("ideaText").textContent =
-        ideas[random].text;
+    currentRiddle = riddles[
+        Math.floor(Math.random() * riddles.length)
+    ];
 
-});
+    createPanel(
+        "Une petite énigme",
+        "Réfléchissez tranquillement et trouvez la réponse."
+    );
+
+    const body = document.getElementById("gameBody");
+
+    const box = document.createElement("div");
+    box.className = "riddle-box";
+    box.textContent = currentRiddle.question;
+
+    const input = document.createElement("input");
+    input.className = "game-input";
+    input.placeholder = "Votre réponse...";
+
+    const check = createButton("Valider", checkRiddle);
+
+    const next = createButton(
+        "Nouvelle énigme",
+        startRiddle,
+        "outline-button"
+    );
+
+    input.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") check.click();
+
+    });
+
+    body.append(box, input, check, next);
+
+}
+
+function normalizeAnswer(value) {
+
+    return value
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+}
+
+function checkRiddle() {
+
+    if (riddleFinished) return;
+
+    const input = document.querySelector(".game-input");
+
+    if (!input.value.trim()) {
+        message("Écrivez votre réponse.");
+        return;
+    }
+
+    if (
+        normalizeAnswer(input.value) ===
+        normalizeAnswer(currentRiddle.answer)
+    ) {
+
+        riddleFinished = true;
+
+        rewardGame(8);
+
+        message(
+            "Bravo ! " + currentRiddle.explanation +
+            " +8 étoiles !"
+        );
+
+    } else {
+
+        message("Bonne réflexion ! Ce n'est pas la bonne réponse. Réessayez.");
+
+    }
+
+}
 
 
-/* ==========================
-   INITIALISATION
-========================== */
+/* =========================================
+   13. DÉFIS DU JOUR
+========================================= */
 
-showQuestion();
-startMemory();
-newWord();
+const challenges = [
+    {
+        title: "Un souvenir heureux",
+        text: "Écrivez trois souvenirs qui vous donnent le sourire."
+    },
+    {
+        title: "Une découverte",
+        text: "Découvrez un pays que vous ne connaissez pas encore."
+    },
+    {
+        title: "Un peu de musique",
+        text: "Écoutez une chanson que vous aimez et racontez son histoire."
+    },
+    {
+        title: "La nature",
+        text: "Observez une plante ou un arbre et découvrez son nom."
+    },
+    {
+        title: "La créativité",
+        text: "Dessinez une fleur, un paysage ou un objet qui vous plaît."
+    },
+    {
+        title: "Une recette",
+        text: "Retrouvez une recette familiale et notez ses ingrédients."
+    },
+    {
+        title: "La curiosité",
+        text: "Apprenez trois mots dans une langue étrangère."
+    },
+    {
+        title: "Un petit mot",
+        text: "Écrivez un message gentil à une personne qui compte pour vous."
+    },
+    {
+        title: "Une œuvre d'art",
+        text: "Découvrez un tableau célèbre et apprenez qui l'a peint."
+    },
+    {
+        title: "Le voyage imaginaire",
+        text: "Choisissez une destination et découvrez ses traditions."
+    }
+];
 
-console.log("🌷 Bienvenue sur Les Beaux Jours !");
+let lastChallenge = -1;
+
+function newChallenge() {
+
+    let index;
+
+    do {
+        index = Math.floor(Math.random() * challenges.length);
+    } while (index === lastChallenge && challenges.length > 1);
+
+    lastChallenge = index;
+
+    document.getElementById("challengeTitle").textContent =
+        challenges[index].title;
+
+    document.getElementById("challengeText").textContent =
+        challenges[index].text;
+
+}
+
+document.getElementById("newChallenge")
+    .addEventListener("click", newChallenge);
+
+
+/* =========================================
+   14. INITIALISATION
+========================================= */
+
+updateDashboard();
+
+newChallenge();
+
+console.log("🌷 Les Beaux Jours 3.0 est prêt !");
