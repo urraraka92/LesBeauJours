@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Les Beaux Jours - Votre espace loisirs</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="header">
+    <a href="#" class="logo">
+        <span class="logo-icon">🌷</span>
+        Les Beaux Jours
+    </a>
+
+    <nav>
+        <a href="#accueil">Accueil</a>
+        <a href="#activites">Activités</a>
+        <a href="#jeux">Jeux</a>
+        <a href="#culture">Découvertes</a>
+    </nav>
+
+    <button class="font-button" id="fontButton">
+        A+ Agrandir le texte
+    </button>
+</header>
+
+
+<main>
+
+    <!-- ACCUEIL -->
+
+    <section class="hero" id="accueil">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">☀️ UN PETIT BONHEUR CHAQUE JOUR</span>
+
+            <h1>La vie est belle,<br>
+                profitons-en <span>ensemble.</span>
+            </h1>
+
+            <p>
+                Bienvenue dans votre espace de détente, de jeux,
+                de découvertes et de bonne humeur.
+                Ici, chaque journée est une nouvelle occasion
+                de s'amuser !
+            </p>
+
+            <a href="#activites" class="primary-button">
+                Découvrir les activités →
+            </a>
+
+        </div>
+
+        <div class="hero-image">
+            <img
+                src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"
+                alt="Jardin ensoleillé"
+            >
+        </div>
+
+    </section>
+
+
+    <!-- CITATION DU JOUR -->
+
+    <section class="quote-section">
+
+        <div class="quote-icon">❝</div>
+
+        <div>
+            <span class="eyebrow">VOTRE PENSÉE DU JOUR</span>
+            <h2 id="dailyQuote">
+                Le bonheur n'est pas une destination,
+                c'est une façon de voyager.
+            </h2>
+            <p>Un petit rappel pour profiter de chaque instant.</p>
+        </div>
+
+        <button id="newQuote" class="round-button" aria-label="Nouvelle citation">
+            ↻
+        </button>
+
+    </section>
+
+
+    <!-- ACTIVITÉS -->
+
+    <section class="section" id="activites">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">À VOUS DE CHOISIR</span>
+                <h2>Que souhaitez-vous faire ?</h2>
+            </div>
+
+            <p>Il y a toujours quelque chose à découvrir.</p>
+        </div>
+
+
+        <div class="activity-grid">
+
+            <article class="activity-card green">
+                <div class="activity-icon">🧠</div>
+                <h3>Faire travailler sa mémoire</h3>
+                <p>Des petits exercices amusants pour stimuler votre esprit.</p>
+                <a href="#jeux">Jouer maintenant →</a>
+            </article>
+
+            <article class="activity-card peach">
+                <div class="activity-icon">🌻</div>
+                <h3>Jardinage & nature</h3>
+                <p>Découvrez des astuces et des idées pour votre jardin.</p>
+                <a href="#jardin">Découvrir →</a>
+            </article>
+
+            <article class="activity-card blue">
+                <div class="activity-icon">📚</div>
+                <h3>Culture générale</h3>
+                <p>Apprenez de nouvelles choses et testez vos connaissances.</p>
+                <a href="#culture">Explorer →</a>
+            </article>
+
+            <article class="activity-card pink">
+                <div class="activity-icon">🎨</div>
+                <h3>Créativité</h3>
+                <p>Des idées pour dessiner, cuisiner et créer.</p>
+                <a href="#creation">S'inspirer →</a>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- JEUX -->
+
+    <section class="section games-section" id="jeux">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PLACE AU PLAISIR</span>
+                <h2>Les petits jeux du jour</h2>
+            </div>
+            <p>À vous de jouer !</p>
+        </div>
+
+
+        <div class="games-grid">
+
+            <!-- QUIZ -->
+
+            <div class="game-card">
+
+                <div class="game-top">
+                    <span>🎯</span>
+                    <span class="game-label">QUIZ</span>
+                </div>
+
+                <h3>Le quiz de culture générale</h3>
+
+                <p id="quizQuestion">
+                    Quelle est la capitale de l'Italie ?
+                </p>
+
+                <div id="quizAnswers" class="answers">
+
+                    <button class="answer" data-answer="0">
+                        Madrid
+                    </button>
+
+                    <button class="answer" data-answer="1">
+                        Rome
+                    </button>
+
+                    <button class="answer" data-answer="2">
+                        Lisbonne
+                    </button>
+
+                </div>
+
+                <p id="quizResult" class="result" aria-live="polite">
+                    Choisissez votre réponse !
+                </p>
+
+                <button id="nextQuiz" class="secondary-button">
+                    Question suivante →
+                </button>
+
+            </div>
+
+
+            <!-- MÉMOIRE -->
+
+            <div class="game-card">
+
+                <div class="game-top">
+                    <span>🃏</span>
+                    <span class="game-label">MÉMOIRE</span>
+                </div>
+
+                <h3>Le jeu des paires</h3>
+
+                <p>
+                    Retrouvez les deux cartes identiques.
+                </p>
+
+                <div id="memoryBoard" class="memory-board">
+
+                </div>
+
+                <p id="memoryResult" class="result" aria-live="polite">
+                    Paires trouvées : 0 / 4
+                </p>
+
+                <button id="resetMemory" class="secondary-button">
+                    Recommencer
+                </button>
+
+            </div>
+
+
+            <!-- MOT MÉLANGÉ -->
+
+            <div class="game-card">
+
+                <div class="game-top">
+                    <span>🔤</span>
+                    <span class="game-label">VOCABULAIRE</span>
+                </div>
+
+                <h3>Le mot mystère</h3>
+
+                <p>
+                    Retrouvez le mot caché derrière ces lettres :
+                </p>
+
+                <div id="scrambledWord" class="scrambled-word">
+                    J A R D I N
+                </div>
+
+                <input
+                    type="text"
+                    id="wordInput"
+                    placeholder="Votre réponse..."
+                    autocomplete="off"
+                >
+
+                <button id="checkWord" class="primary-button full-button">
+                    Vérifier ma réponse
+                </button>
+
+                <p id="wordResult" class="result" aria-live="polite"></p>
+
+                <button id="nextWord" class="text-button">
+                    Autre mot ↻
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CULTURE -->
+
+    <section class="section" id="culture">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">LA CURIOSITÉ N'A PAS D'ÂGE</span>
+                <h2>Un peu de découverte</h2>
+            </div>
+        </div>
+
+        <div class="discovery-grid">
+
+            <article class="discovery-card">
+                <img
+                    src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700"
+                    alt="Paysage naturel"
+                >
+                <div class="discovery-content">
+                    <span>🌿 NATURE</span>
+                    <h3>Le plaisir du jardinage</h3>
+                    <p>
+                        Découvrez comment prendre soin des plantes
+                        et profiter de la nature.
+                    </p>
+                    <button class="read-button" data-topic="jardin">
+                        En savoir plus →
+                    </button>
+                </div>
+            </article>
+
+
+            <article class="discovery-card">
+                <img
+                    src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=700"
+                    alt="Livres et lecture"
+                >
+                <div class="discovery-content">
+                    <span>📖 CULTURE</span>
+                    <h3>Le plaisir de lire</h3>
+                    <p>
+                        Quelques idées de lecture pour voyager
+                        sans quitter son fauteuil.
+                    </p>
+                    <button class="read-button" data-topic="lecture">
+                        En savoir plus →
+                    </button>
+                </div>
+            </article>
+
+
+            <article class="discovery-card">
+                <img
+                    src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700"
+                    alt="Cuisine et repas"
+                >
+                <div class="discovery-content">
+                    <span>🍰 CUISINE</span>
+                    <h3>Les plaisirs gourmands</h3>
+                    <p>
+                        Des idées de recettes et des découvertes
+                        culinaires.
+                    </p>
+                    <button class="read-button" data-topic="cuisine">
+                        En savoir plus →
+                    </button>
+                </div>
+            </article>
+
+        </div>
+
+        <div id="discoveryModal" class="modal" hidden>
+            <div class="modal-content">
+                <button id="closeModal" class="close-button" aria-label="Fermer">×</button>
+                <h2 id="modalTitle"></h2>
+                <p id="modalText"></p>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- JARDIN -->
+
+    <section class="garden-section" id="jardin">
+
+        <div>
+            <span class="eyebrow">UNE PAUSE TOUT EN DOUCEUR</span>
+            <h2>Prendre le temps de vivre.</h2>
+            <p>
+                Un peu de musique, un bon livre, une tasse de thé
+                et quelques instants pour soi.
+                Les petits plaisirs font les grandes journées.
+            </p>
+        </div>
+
+        <div class="garden-emoji">☕ 🌸 📖</div>
+
+    </section>
+
+
+    <!-- CRÉATIVITÉ -->
+
+    <section class="section" id="creation">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">VOTRE MOMENT CRÉATIF</span>
+                <h2>La boîte à idées</h2>
+            </div>
+        </div>
+
+        <div class="idea-box">
+
+            <div class="idea-icon">💡</div>
+
+            <h3 id="ideaTitle">Votre défi du jour</h3>
+
+            <p id="ideaText">
+                Écrivez trois souvenirs heureux de votre enfance.
+            </p>
+
+            <button id="newIdea" class="primary-button">
+                Une autre idée →
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- PIED DE PAGE -->
+
+</main>
+
+
+<footer class="footer">
+
+    <div class="footer-logo">
+        🌷 Les Beaux Jours
+    </div>
+
+    <p>
+        Parce que chaque journée mérite d'être belle.
+    </p>
+
+    <p class="copyright">
+        © 2026 Les Beaux Jours - Votre espace loisirs.
+    </p>
+
+</footer>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
