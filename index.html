@@ -4,86 +4,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Les Beaux Jours : des jeux, des découvertes et des activités pour tous les retraités.">
-  <title>Les Beaux Jours - Jeux et découvertes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <title>Les Beaux Jours - Votre espace détente</title>
+
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
 </head>
 
 <body>
-  <header class="topbar">
-    <a class="brand" href="#accueil">
-      <span class="brand-icon">☀</span>
-      <span>Les Beaux Jours</span>
+
+  <header class="header">
+    <a href="#accueil" class="logo">
+      <span class="logo-icon">☀</span>
+      Les Beaux Jours
     </a>
 
-    <nav>
+    <nav class="navigation">
       <a href="#accueil">Accueil</a>
-      <a href="#jeux">Les jeux</a>
+      <a href="#jeux">Nos jeux</a>
       <a href="#decouvertes">Découvertes</a>
       <a href="#defis">Défis</a>
     </nav>
 
-    <button id="fontButton" class="font-button" aria-label="Agrandir le texte">
-      A+
-    </button>
+    <button id="fontButton" class="accessibility-button">A+</button>
   </header>
 
   <main>
+
     <section class="hero" id="accueil">
       <div class="hero-content">
-        <span class="eyebrow">BIENVENUE DANS VOTRE ESPACE DÉTENTE</span>
-        <h1>Chaque jour est une<br><em>belle occasion</em> de jouer.</h1>
+        <span class="eyebrow">BIENVENUE CHEZ VOUS</span>
+
+        <h1>
+          Le plaisir de jouer<br>
+          n'a pas <span>d'âge.</span>
+        </h1>
+
         <p>
-          Des jeux amusants, des défis stimulants et de jolies découvertes.
-          Prenez un moment pour vous et profitez !
+          Bienvenue dans votre espace de détente !
+          Découvrez des jeux, des énigmes et des activités
+          pour passer de bons moments.
         </p>
-        <a href="#jeux" class="primary-button">Découvrir les jeux <span>→</span></a>
+
+        <a href="#jeux" class="main-button">
+          Découvrir les jeux →
+        </a>
       </div>
 
-      <div class="hero-decoration">
+      <div class="hero-illustration">
         <div class="sun">☀</div>
-        <div class="hero-card">
-          <span>🌷</span>
-          <strong>Le plaisir de découvrir</strong>
-          <small>À votre rythme, chaque jour.</small>
+        <div class="illustration-card">
+          <span class="flower">🌷</span>
+          <h3>Un moment pour vous</h3>
+          <p>Jouez et découvrez à votre rythme.</p>
         </div>
       </div>
     </section>
 
-    <section class="stats-section">
-      <div class="stat-card">
+    <section class="statistics">
+      <article class="stat-card">
         <span>🎮</span>
-        <div><strong id="gamesPlayed">0</strong><small>Parties jouées</small></div>
-      </div>
-      <div class="stat-card">
+        <div>
+          <strong id="gamesPlayed">0</strong>
+          <p>Parties jouées</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
         <span>⭐</span>
-        <div><strong id="totalPoints">0</strong><small>Points gagnés</small></div>
-      </div>
-      <div class="stat-card">
+        <div>
+          <strong id="totalPoints">0</strong>
+          <p>Points gagnés</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
         <span>🏆</span>
-        <div><strong id="bestScore">0</strong><small>Meilleur score</small></div>
-      </div>
-      <div class="stat-card">
+        <div>
+          <strong id="bestScore">0</strong>
+          <p>Meilleur score</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
         <span>❤️</span>
-        <div><strong id="favoritesCount">0</strong><small>Favoris</small></div>
-      </div>
+        <div>
+          <strong id="favoritesCount">0</strong>
+          <p>Jeux favoris</p>
+        </div>
+      </article>
     </section>
 
-    <section class="section" id="jeux">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">À VOUS DE JOUER</span>
-          <h2>Nos jeux du moment</h2>
-          <p>Choisissez une activité et amusez-vous !</p>
-        </div>
+    <section class="games-section" id="jeux">
+      <div class="section-title">
+        <span class="eyebrow">NOTRE SÉLECTION</span>
+        <h2>À vous de jouer !</h2>
+        <p>Choisissez votre activité préférée.</p>
       </div>
 
       <div class="filters">
-        <button class="filter-button active" data-filter="all">Tous les jeux</button>
+        <button class="filter-button active" data-filter="all">Tous</button>
         <button class="filter-button" data-filter="memory">Mémoire</button>
         <button class="filter-button" data-filter="culture">Culture</button>
         <button class="filter-button" data-filter="logic">Logique</button>
@@ -91,125 +110,124 @@
       </div>
 
       <div class="games-grid">
-        <article class="catalog-card" data-category="memory">
-          <div class="game-picture memory-picture">🧠</div>
+
+        <article class="game-card" data-category="memory">
+          <div class="game-image memory">🧠</div>
           <div class="game-info">
-            <span class="tag">MÉMOIRE</span>
+            <span class="category">MÉMOIRE</span>
             <h3>Memory des images</h3>
             <p>Retrouvez les paires d'images identiques.</p>
-            <div class="card-bottom">
-              <span>⭐ 10 points par partie</span>
-              <button data-favorite="memory" class="favorite-button">♡</button>
-            </div>
-            <button data-open="memory" class="play-button">Jouer maintenant →</button>
+            <button class="favorite-button" data-favorite="memory">♡</button>
+            <button class="play-button" data-open="memory">Jouer maintenant →</button>
           </div>
         </article>
 
-        <article class="catalog-card" data-category="culture">
-          <div class="game-picture quiz-picture">🌍</div>
+        <article class="game-card" data-category="culture">
+          <div class="game-image culture">🌍</div>
           <div class="game-info">
-            <span class="tag">CULTURE</span>
+            <span class="category">CULTURE</span>
             <h3>Quiz de culture générale</h3>
-            <p>Testez vos connaissances en vous amusant.</p>
-            <div class="card-bottom">
-              <span>⭐ 10 points par bonne réponse</span>
-              <button data-favorite="quiz" class="favorite-button">♡</button>
-            </div>
-            <button data-open="quiz" class="play-button">Jouer maintenant →</button>
+            <p>Testez vos connaissances avec des questions variées.</p>
+            <button class="favorite-button" data-favorite="quiz">♡</button>
+            <button class="play-button" data-open="quiz">Jouer maintenant →</button>
           </div>
         </article>
 
-        <article class="catalog-card" data-category="logic">
-          <div class="game-picture sudoku-picture">🔢</div>
+        <article class="game-card" data-category="logic">
+          <div class="game-image logic">🔢</div>
           <div class="game-info">
-            <span class="tag">LOGIQUE</span>
+            <span class="category">LOGIQUE</span>
             <h3>Mini Sudoku</h3>
             <p>Complétez la grille avec les bons chiffres.</p>
-            <div class="card-bottom">
-              <span>⭐ 20 points par réussite</span>
-              <button data-favorite="sudoku" class="favorite-button">♡</button>
-            </div>
-            <button data-open="sudoku" class="play-button">Jouer maintenant →</button>
+            <button class="favorite-button" data-favorite="sudoku">♡</button>
+            <button class="play-button" data-open="sudoku">Jouer maintenant →</button>
           </div>
         </article>
 
-        <article class="catalog-card" data-category="words">
-          <div class="game-picture words-picture">🔤</div>
+        <article class="game-card" data-category="words">
+          <div class="game-image words">🔤</div>
           <div class="game-info">
-            <span class="tag">VOCABULAIRE</span>
+            <span class="category">VOCABULAIRE</span>
             <h3>Mots mélangés</h3>
-            <p>Remettez les lettres dans le bon ordre.</p>
-            <div class="card-bottom">
-              <span>⭐ 10 points par réussite</span>
-              <button data-favorite="words" class="favorite-button">♡</button>
-            </div>
-            <button data-open="words" class="play-button">Jouer maintenant →</button>
+            <p>Retrouvez les mots cachés derrière les lettres.</p>
+            <button class="favorite-button" data-favorite="words">♡</button>
+            <button class="play-button" data-open="words">Jouer maintenant →</button>
           </div>
         </article>
 
-        <article class="catalog-card" data-category="logic">
-          <div class="game-picture number-picture">🎯</div>
+        <article class="game-card" data-category="logic">
+          <div class="game-image number">🎯</div>
           <div class="game-info">
-            <span class="tag">RÉFLEXION</span>
+            <span class="category">RÉFLEXION</span>
             <h3>Nombre mystère</h3>
             <p>Devinez le nombre secret.</p>
-            <div class="card-bottom">
-              <span>⭐ 15 points par réussite</span>
-              <button data-favorite="number" class="favorite-button">♡</button>
-            </div>
-            <button data-open="number" class="play-button">Jouer maintenant →</button>
+            <button class="favorite-button" data-favorite="number">♡</button>
+            <button class="play-button" data-open="number">Jouer maintenant →</button>
           </div>
         </article>
 
-        <article class="catalog-card" data-category="culture">
-          <div class="game-picture riddle-picture">💡</div>
+        <article class="game-card" data-category="culture">
+          <div class="game-image riddle">💡</div>
           <div class="game-info">
-            <span class="tag">ÉNIGMES</span>
-            <h3>Les petites énigmes</h3>
-            <p>Saurez-vous trouver la bonne réponse ?</p>
-            <div class="card-bottom">
-              <span>⭐ 15 points par réussite</span>
-              <button data-favorite="riddle" class="favorite-button">♡</button>
-            </div>
-            <button data-open="riddle" class="play-button">Jouer maintenant →</button>
+            <span class="category">ÉNIGMES</span>
+            <h3>Petites énigmes</h3>
+            <p>Faites travailler votre esprit en vous amusant.</p>
+            <button class="favorite-button" data-favorite="riddle">♡</button>
+            <button class="play-button" data-open="riddle">Jouer maintenant →</button>
           </div>
         </article>
+
       </div>
     </section>
 
     <section id="playArea" class="play-section hidden">
-      <div class="play-header">
+      <div class="play-heading">
         <div>
           <span class="eyebrow">VOTRE ACTIVITÉ</span>
-          <h2 id="playTitle">Jeu</h2>
+          <h2 id="playTitle">Votre jeu</h2>
         </div>
         <button id="closeGame" class="close-button">✕ Fermer</button>
       </div>
+
       <div id="gameContent" class="game-content"></div>
     </section>
 
     <section class="quote-section" id="decouvertes">
-      <div class="quote-icon">❝</div>
-      <span class="eyebrow">UNE PETITE PENSÉE POSITIVE</span>
-      <h2 id="dailyQuote">Le bonheur se trouve souvent dans les petites choses.</h2>
-      <button id="newQuote" class="secondary-button">Une autre citation ↗</button>
+      <span class="eyebrow">UNE PENSÉE POSITIVE</span>
+      <div class="quote-symbol">❝</div>
+      <h2 id="dailyQuote">
+        Le bonheur se trouve souvent dans les petites choses.
+      </h2>
+      <button id="newQuote" class="secondary-button">
+        Nouvelle citation ↗
+      </button>
     </section>
 
     <section class="challenge-section" id="defis">
-      <div class="challenge-icon">🌼</div>
-      <div>
+      <div class="challenge-emoji">🌼</div>
+      <div class="challenge-content">
         <span class="eyebrow">VOTRE PETIT DÉFI</span>
         <h2 id="challengeTitle">Le défi du jour</h2>
-        <p id="challengeText">Prenez quelques minutes pour apprendre quelque chose de nouveau.</p>
+        <p id="challengeText">
+          Apprenez aujourd'hui quelque chose de nouveau.
+        </p>
       </div>
-      <button id="newChallenge" class="secondary-button">Autre défi ↗</button>
+      <button id="newChallenge" class="secondary-button">
+        Autre défi ↗
+      </button>
     </section>
+
   </main>
 
-  <footer>
-    <a class="brand" href="#accueil"><span class="brand-icon">☀</span> Les Beaux Jours</a>
-    <p>Un espace de jeux et de découvertes, tout simplement.</p>
+  <footer class="footer">
+    <a href="#accueil" class="logo">
+      <span class="logo-icon">☀</span>
+      Les Beaux Jours
+    </a>
+
+    <p>Un espace de jeux, de partage et de découvertes.</p>
     <small>© 2026 Les Beaux Jours</small>
   </footer>
+
 </body>
 </html>
